@@ -16,6 +16,7 @@ const (
 	StatusWorking = "working"
 	StatusOK      = "ok"
 	StatusFailed  = "failed"
+	cityCoverageComplete = "complete"
 )
 
 type SelectParams struct {
@@ -95,6 +96,7 @@ type JobData struct {
 	Coverage     string        `json:"coverage,omitempty"`
 }
 
+//nolint:wsl_v5 // Keep the sequential validation checks together for readable error reporting.
 func (d *JobData) Validate() error {
 	if len(d.Keywords) == 0 {
 		return errors.New("missing keywords")
@@ -127,7 +129,7 @@ func (d *JobData) Validate() error {
 
 	if strings.TrimSpace(d.City) != "" {
 		switch strings.ToLower(strings.TrimSpace(d.Coverage)) {
-		case "", "economical", "balanced", "complete":
+		case "", "economical", "balanced", cityCoverageComplete:
 		default:
 			return errors.New("invalid city coverage: use economical, balanced, or complete")
 		}
