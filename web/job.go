@@ -12,10 +12,10 @@ import (
 var jobs []Job
 
 const (
-	StatusPending = "pending"
-	StatusWorking = "working"
-	StatusOK      = "ok"
-	StatusFailed  = "failed"
+	StatusPending        = "pending"
+	StatusWorking        = "working"
+	StatusOK             = "ok"
+	StatusFailed         = "failed"
 	cityCoverageComplete = "complete"
 )
 
