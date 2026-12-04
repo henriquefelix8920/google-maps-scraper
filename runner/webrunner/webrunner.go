@@ -137,6 +137,7 @@ func (w *webrunner) work(ctx context.Context) error {
 	}
 }
 
+//nolint:gocyclo,wsl_v5 // Keep the scrape lifecycle ordered so every failure updates the job state.
 func (w *webrunner) scrapeJob(ctx context.Context, job *web.Job) error {
 	job.Status = web.StatusWorking
 
