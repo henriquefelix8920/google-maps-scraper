@@ -288,7 +288,7 @@ func TestScrapeAutoNamesJobsAndKeepsLocationUnsetByDefault(t *testing.T) {
 	form := url.Values{
 		"name":     {""},
 		"maxtime":  {"30m"},
-		"keywords": {"dentists in Frutal\\nclinics in Frutal"},
+		"keywords": {"dentists in Frutal\nclinics in Frutal"},
 		"lang":     {"pt"},
 		"zoom":     {"15"},
 		"radius":   {"10000"},
