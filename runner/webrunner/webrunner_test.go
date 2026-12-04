@@ -78,7 +78,7 @@ type fakeMate struct {
 }
 
 func (m fakeMate) Start(context.Context, ...scrapemate.IJob) error {
-	_, err := io.WriteString(m.writer, "title,latitude,longitude\\n")
+	_, err := io.WriteString(m.writer, "title,latitude,longitude\n")
 	return err
 }
 
