@@ -29,7 +29,8 @@ type geocodingResult struct {
 // resolveCityPoints geocodes a city and creates a bounded grid of search points.
 // Nominatim's bounding box is deliberately used as a conservative rectangular
 // approximation; it is not an administrative-boundary polygon.
-func resolveCityPoints(ctx context.Context, city, coverage string) (string, []string, error) {
+//nolint:wsl_v5 // Keep geocoding and bounded-grid construction in one ordered operation.
+func resolveCityPoints(ctx context.Context, city, coverage string) (center string, searchPoints []string, err error) {
 	city = strings.TrimSpace(city)
 	if city == "" {
 		return "", nil, fmt.Errorf("city is required")
@@ -51,7 +52,7 @@ func resolveCityPoints(ctx context.Context, city, coverage string) (string, []st
 	q.Set("addressdetails", "1")
 	u.RawQuery = q.Encode()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), http.NoBody)
 	if err != nil {
 		return "", nil, err
 	}
@@ -129,12 +130,12 @@ func resolveCityPoints(ctx context.Context, city, coverage string) (string, []st
 		return "", nil, fmt.Errorf("could not generate a safe search grid for %q", city)
 	}
 
-	points := make([]string, 0, len(cells))
+	searchPoints := make([]string, 0, len(cells))
 	for _, cell := range cells {
-		points = append(points, cell.GeoCoordinates())
+		searchPoints = append(searchPoints, cell.GeoCoordinates())
 	}
 
-	return fmt.Sprintf("%f,%f", lat, lon), points, nil
+	return fmt.Sprintf("%f,%f", lat, lon), searchPoints, nil
 }
 
 // validateCityBounds prevents a country or state returned by an ambiguous
