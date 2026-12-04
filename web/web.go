@@ -221,7 +221,6 @@ func getIDFromRequest(r *http.Request) (uuid.UUID, bool) {
 	return id, ok
 }
 
-// defaultJobName creates a useful label when the optional name field is left blank.
 //nolint:wsl_v5 // Keep keyword normalization and collection in one readable pass.
 func defaultJobName(keywords []string, createdAt time.Time) string {
 	parts := make([]string, 0, 2)
