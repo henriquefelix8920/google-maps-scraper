@@ -275,7 +275,7 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 		Name:     "",
 		MaxTime:  "30m",
 		Keywords: []string{},
-		Language: "en",
+		Language: "pt",
 		Zoom:     15,
 		FastMode: false,
 		Radius:   10000,
