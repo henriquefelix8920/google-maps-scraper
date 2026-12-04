@@ -335,10 +335,10 @@ func TestIndexUsesHigherVolumeSearchDefaults(t *testing.T) {
 	for _, want := range []string{
 		`value="30m"`,
 		`id="lang" name="lang" value="pt"`,
-			`id="depth" name="depth" value="20"`,
-			`<option value="complete" selected>Complete (up to 20 grid points + center)</option>`,
-			`id="latitude" name="latitude" value=""`,
-			`id="longitude" name="longitude" value=""`,
+		`id="depth" name="depth" value="20"`,
+		`<option value="complete" selected>Complete (up to 20 grid points + center)</option>`,
+		`id="latitude" name="latitude" value=""`,
+		`id="longitude" name="longitude" value=""`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("index form missing high-volume default %q", want)
