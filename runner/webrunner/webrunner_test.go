@@ -12,7 +12,7 @@ import (
 	"github.com/gosom/scrapemate"
 )
 
-func TestScrapeJobMarksOKBeforeClosingMate(t *testing.T) {
+func TestScrapeJobMarksOKAfterClosingMate(t *testing.T) {
 	t.Parallel()
 
 	repo := &memoryJobRepo{}
@@ -42,16 +42,17 @@ func TestScrapeJobMarksOKBeforeClosingMate(t *testing.T) {
 	w := &webrunner{
 		svc: svc,
 		cfg: &runner.Config{DataFolder: t.TempDir(), Concurrency: 1},
-		setupMate: func(_ context.Context, _ io.Writer, _ *web.Job) (mateRunner, error) {
+		setupMate: func(_ context.Context, writer io.Writer, _ *web.Job) (mateRunner, error) {
 			return fakeMate{
+				writer: writer,
 				onClose: func() {
 					got, err := svc.Get(context.Background(), job.ID)
 					if err != nil {
 						t.Fatalf("get job during close: %v", err)
 					}
 
-					if got.Status != web.StatusOK {
-						t.Fatalf("status during close = %q, want %q", got.Status, web.StatusOK)
+					if got.Status != web.StatusWorking {
+						t.Fatalf("status during close = %q, want %q until output is finalized", got.Status, web.StatusWorking)
 					}
 				},
 			}, nil
@@ -61,14 +62,25 @@ func TestScrapeJobMarksOKBeforeClosingMate(t *testing.T) {
 	if err := w.scrapeJob(context.Background(), &job); err != nil {
 		t.Fatalf("scrape job: %v", err)
 	}
+
+	got, err := svc.Get(context.Background(), job.ID)
+	if err != nil {
+		t.Fatalf("get finalized job: %v", err)
+	}
+
+	if got.Status != web.StatusOK {
+		t.Fatalf("final status = %q, want %q", got.Status, web.StatusOK)
+	}
 }
 
 type fakeMate struct {
+	writer  io.Writer
 	onClose func()
 }
 
 func (m fakeMate) Start(context.Context, ...scrapemate.IJob) error {
-	return nil
+	_, err := io.WriteString(m.writer, "title,latitude,longitude\n")
+	return err
 }
 
 func (m fakeMate) Close() error {

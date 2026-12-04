@@ -221,6 +221,32 @@ func getIDFromRequest(r *http.Request) (uuid.UUID, bool) {
 	return id, ok
 }
 
+//nolint:wsl_v5 // Keep keyword normalization and collection in one readable pass.
+func defaultJobName(keywords []string, createdAt time.Time) string {
+	parts := make([]string, 0, 2)
+	for _, keyword := range keywords {
+		keyword = strings.TrimSpace(keyword)
+		if keyword == "" {
+			continue
+		}
+
+		parts = append(parts, keyword)
+		if len(parts) == 2 {
+			break
+		}
+	}
+
+	name := strings.Join(parts, ", ")
+	if name == "" {
+		name = "Lead search"
+	}
+	if len(keywords) > len(parts) {
+		name += fmt.Sprintf(" +%d", len(keywords)-len(parts))
+	}
+
+	return fmt.Sprintf("%s (%s)", name, createdAt.Format("2006-01-02 15:04 UTC"))
+}
+
 //nolint:gocritic // this is used in template
 func (f formData) ProxiesString() string {
 	return strings.Join(f.Proxies, "\n")
@@ -247,22 +273,23 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 
 	data := formData{
 		Name:     "",
-		MaxTime:  "10m",
+		MaxTime:  "30m",
 		Keywords: []string{},
-		Language: "en",
+		Language: "pt",
 		Zoom:     15,
 		FastMode: false,
 		Radius:   10000,
-		Coverage: "balanced",
-		Lat:      "0",
-		Lon:      "0",
-		Depth:    10,
+		Coverage: cityCoverageComplete,
+		Lat:      "",
+		Lon:      "",
+		Depth:    20,
 		Email:    false,
 	}
 
 	_ = tmpl.Execute(w, data)
 }
 
+//nolint:wsl_v5 // Form fields are parsed and validated in the order they are consumed.
 func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, methodNotAllowedMessage, http.StatusMethodNotAllowed)
@@ -279,7 +306,7 @@ func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 
 	newJob := Job{
 		ID:     uuid.NewV4().String(),
-		Name:   r.Form.Get("name"),
+		Name:   strings.TrimSpace(r.Form.Get("name")),
 		Date:   time.Now().UTC(),
 		Status: StatusPending,
 		Data:   JobData{},
@@ -319,6 +346,10 @@ func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 		newJob.Data.Keywords = append(newJob.Data.Keywords, k)
 	}
 
+	if newJob.Name == "" {
+		newJob.Name = defaultJobName(newJob.Data.Keywords, newJob.Date)
+	}
+
 	newJob.Data.Lang = r.Form.Get("lang")
 
 	newJob.Data.Zoom, err = strconv.Atoi(r.Form.Get("zoom"))
@@ -344,7 +375,7 @@ func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 	newJob.Data.City = strings.TrimSpace(r.Form.Get("city"))
 	newJob.Data.Coverage = r.Form.Get("coverage")
 	if newJob.Data.Coverage == "" {
-		newJob.Data.Coverage = "balanced"
+		newJob.Data.Coverage = cityCoverageComplete
 	}
 	for _, location := range strings.Split(r.Form.Get("locations"), "\n") {
 		location = strings.TrimSpace(location)
@@ -545,10 +576,13 @@ func (s *Server) apiScrape(w http.ResponseWriter, r *http.Request) {
 
 	newJob := Job{
 		ID:     uuid.NewV4().String(),
-		Name:   req.Name,
+		Name:   strings.TrimSpace(req.Name),
 		Date:   time.Now().UTC(),
 		Status: StatusPending,
 		Data:   req.JobData,
+	}
+	if newJob.Name == "" {
+		newJob.Name = defaultJobName(newJob.Data.Keywords, newJob.Date)
 	}
 
 	// convert to seconds

@@ -55,8 +55,9 @@
                     <fieldset>
                         <legend>Job Details</legend>
                         <div class="form-group">
-                            <label for="name">Job Name:</label>
-                            <input type="text" id="name" name="name" value="{{.Name}}">
+                            <label for="name">Job Name (optional):</label>
+                            <input type="text" id="name" name="name" value="{{.Name}}" placeholder="Auto-generated from your keywords">
+                            <small class="text-muted">Leave blank to generate a name automatically.</small>
                         </div>
                         <div class="form-group">
                             <label for="keywords">Keywords:</label>
@@ -74,14 +75,14 @@
                             <div class="form-group">
                                 <label for="city">City, State, Country (automatic coverage):</label>
                                 <input type="text" id="city" name="city" value="{{.City}}" placeholder="Belo Horizonte, MG, Brazil">
-                                <small class="text-muted">Enter a city to generate search points automatically. Include state and country to avoid ambiguous matches.</small>
+                                <small class="text-muted">Enter a city to generate search points automatically. Complete coverage checks up to 20 grid points plus the city center; duplicates across points are removed. Include state and country to avoid ambiguous matches.</small>
                             </div>
                             <div class="form-group">
                                 <label for="coverage">Automatic coverage:</label>
                                 <select id="coverage" name="coverage">
                                     <option value="economical" {{if eq .Coverage "economical"}}selected{{end}}>Economical (up to 5 grid points)</option>
-                                    <option value="balanced" {{if or (eq .Coverage "") (eq .Coverage "balanced")}}selected{{end}}>Balanced (up to 10 grid points)</option>
-                                    <option value="complete" {{if eq .Coverage "complete"}}selected{{end}}>Complete (up to 20 grid points)</option>
+                                    <option value="balanced" {{if eq .Coverage "balanced"}}selected{{end}}>Balanced (up to 10 grid points)</option>
+                                    <option value="complete" {{if or (eq .Coverage "") (eq .Coverage "complete")}}selected{{end}}>Complete (up to 20 grid points + center)</option>
                                 </select>
                             </div>
                             <p class="text-muted"><small>City mode uses the city's geocoded bounding rectangle as an approximate coverage area. The center point is also searched. Manual coordinates below are for advanced use; do not combine them with a city. Geocoding by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</small></p>
@@ -117,7 +118,7 @@
                                     <input type="number" id="radius" name="radius" value="{{.Radius}}">
                             </div>
                             <div class="form-group">
-                                <label for="depth">Depth:</label>
+                                <label for="depth">Depth (20 by default for more results):</label>
                                 <input type="number" step="1" id="depth" name="depth" value="{{.Depth}}">
                             </div>
                             <div class="form-group checkbox">

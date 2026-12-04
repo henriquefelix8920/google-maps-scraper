@@ -280,3 +280,73 @@ func TestIndexEnablesHTMXTemplateFragments(t *testing.T) {
 		t.Fatal("index.html must enable htmx template fragments, or the job list swap drops #job-tbody")
 	}
 }
+
+func TestScrapeAutoNamesJobsAndKeepsLocationUnsetByDefault(t *testing.T) {
+	repo := &mutableJobRepo{mockJobRepo: mockJobRepo{}}
+	srv := newTestServerWithRepo(t, repo)
+
+	form := url.Values{
+		"name":     {""},
+		"maxtime":  {"30m"},
+		"keywords": {"dentists in Frutal\nclinics in Frutal"},
+		"lang":     {"pt"},
+		"zoom":     {"15"},
+		"radius":   {"10000"},
+		"depth":    {"20"},
+	}
+	req := httptest.NewRequest(http.MethodPost, "/scrape", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	rec := httptest.NewRecorder()
+	srv.scrape(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	if len(repo.jobs) != 1 {
+		t.Fatalf("created %d jobs, want 1", len(repo.jobs))
+	}
+
+	job := repo.jobs[0]
+	if job.Name == "" || !strings.Contains(job.Name, "dentists in Frutal") {
+		t.Fatalf("expected an auto-generated name based on the keywords, got %q", job.Name)
+	}
+
+	if job.Data.Lat != "" || job.Data.Lon != "" {
+		t.Fatalf("search coordinates should remain unset unless the user enters them, got %q,%q", job.Data.Lat, job.Data.Lon)
+	}
+
+	if job.Data.Coverage != "complete" {
+		t.Fatalf("default city coverage = %q, want complete", job.Data.Coverage)
+	}
+
+	if job.Data.Depth != 20 {
+		t.Fatalf("default depth = %d, want 20", job.Data.Depth)
+	}
+
+	if job.Data.MaxTime.String() != "30m0s" {
+		t.Fatalf("default max time = %s, want 30m0s", job.Data.MaxTime)
+	}
+}
+
+func TestIndexUsesHigherVolumeSearchDefaults(t *testing.T) {
+	srv := newTestServer(t, t.TempDir())
+	req := httptest.NewRequest(http.MethodGet, "/", http.NoBody)
+	rec := httptest.NewRecorder()
+	srv.index(rec, req)
+
+	body := rec.Body.String()
+	for _, want := range []string{
+		`value="30m"`,
+		`id="lang" name="lang" value="pt"`,
+		`id="depth" name="depth" value="20"`,
+		`<option value="complete" selected>Complete (up to 20 grid points + center)</option>`,
+		`id="latitude" name="latitude" value=""`,
+		`id="longitude" name="longitude" value=""`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("index form missing high-volume default %q", want)
+		}
+	}
+}

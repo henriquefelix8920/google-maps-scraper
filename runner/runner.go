@@ -34,6 +34,8 @@ const (
 	RunModeAwsLambdaInvoker
 )
 
+const defaultMaxConcurrency = 4
+
 var (
 	ErrInvalidRunMode = errors.New("invalid run mode")
 
@@ -113,7 +115,7 @@ func ParseConfig() *Config {
 		proxiesFile string
 	)
 
-	flag.IntVar(&cfg.Concurrency, "c", min(runtime.NumCPU()/2, 1), "sets the concurrency [default: half of CPU cores]")
+	flag.IntVar(&cfg.Concurrency, "c", min(max(runtime.NumCPU()/2, 1), defaultMaxConcurrency), "sets the concurrency [default: half of CPU cores, minimum 1, maximum 4]")
 	flag.StringVar(&cfg.CacheDir, "cache", "cache", "sets the cache directory [no effect at the moment]")
 	flag.IntVar(&cfg.MaxDepth, "depth", 10, "maximum search scrolls, or HTTP result batches in fast mode [default: 10]")
 	flag.StringVar(&cfg.ResultsFile, "results", "stdout", "path to the results file [default: stdout]")

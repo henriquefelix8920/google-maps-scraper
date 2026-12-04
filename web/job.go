@@ -12,10 +12,11 @@ import (
 var jobs []Job
 
 const (
-	StatusPending = "pending"
-	StatusWorking = "working"
-	StatusOK      = "ok"
-	StatusFailed  = "failed"
+	StatusPending        = "pending"
+	StatusWorking        = "working"
+	StatusOK             = "ok"
+	StatusFailed         = "failed"
+	cityCoverageComplete = "complete"
 )
 
 type SelectParams struct {
@@ -95,6 +96,7 @@ type JobData struct {
 	Coverage     string        `json:"coverage,omitempty"`
 }
 
+//nolint:wsl_v5 // Keep the sequential validation checks together for readable error reporting.
 func (d *JobData) Validate() error {
 	if len(d.Keywords) == 0 {
 		return errors.New("missing keywords")
@@ -127,7 +129,7 @@ func (d *JobData) Validate() error {
 
 	if strings.TrimSpace(d.City) != "" {
 		switch strings.ToLower(strings.TrimSpace(d.Coverage)) {
-		case "", "economical", "balanced", "complete":
+		case "", "economical", "balanced", cityCoverageComplete:
 		default:
 			return errors.New("invalid city coverage: use economical, balanced, or complete")
 		}
@@ -155,13 +157,16 @@ func validateCoordinatePair(value string) error {
 	if err != nil {
 		return fmt.Errorf("invalid latitude: %w", err)
 	}
+
 	lon, err := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64)
 	if err != nil {
 		return fmt.Errorf("invalid longitude: %w", err)
 	}
+
 	if !(lat >= -90 && lat <= 90) {
 		return errors.New("latitude must be between -90 and 90")
 	}
+
 	if !(lon >= -180 && lon <= 180) {
 		return errors.New("longitude must be between -180 and 180")
 	}
