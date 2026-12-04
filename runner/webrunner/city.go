@@ -127,7 +127,7 @@ func resolveCityPoints(ctx context.Context, city, coverage string) (center strin
 		return "", nil, fmt.Errorf("could not generate a safe search grid for %q", city)
 	}
 
-	searchPoints := make([]string, 0, len(cells))
+	searchPoints = make([]string, 0, len(cells))
 	for _, cell := range cells {
 		searchPoints = append(searchPoints, cell.GeoCoordinates())
 	}
