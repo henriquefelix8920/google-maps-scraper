@@ -82,20 +82,31 @@ Add `-email` to collect emails from business websites. For JSON Lines output (on
 
 ### Web UI
 
-With Docker installed:
+With Docker Desktop (or Docker Engine + the Compose plugin) installed, clone this fork and run the checked-out code:
 
 ```bash
-mkdir -p gmapsdata
-
-docker run --rm \
-  -v gmaps-playwright-cache:/opt \
-  -v "$PWD/gmapsdata:/gmapsdata" \
-  -p 8080:8080 \
-  gosom/google-maps-scraper \
-  -data-folder /gmapsdata
+git clone https://github.com/henriquefelix8920/google-maps-scraper.git
+cd google-maps-scraper
+docker compose up -d --build
 ```
 
-Open **http://localhost:8080**, create a job, and download its results. Your jobs are saved in `gmapsdata`.
+Open **http://localhost:8080**. The Compose file builds the image from this repository's Dockerfile, starts the Web UI, and keeps jobs and results in a persistent Docker volume named `gmapsdata`. The port is bound to your own computer only.
+
+To see logs or stop the service:
+
+```bash
+docker compose logs -f scraper
+docker compose down
+```
+
+To update after a new commit is merged into `main`:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+For broader city coverage, enter the search terms one per line and fill in **City, State, Country** (for example, `Frutal, MG, Brazil`). Keep **Complete** coverage selected. The scraper searches the geocoded city area using up to 20 grid points plus the center, removes duplicates across points, and uses a default depth of 20 and a 30-minute time budget.
 
 <a id="features"></a>
 
