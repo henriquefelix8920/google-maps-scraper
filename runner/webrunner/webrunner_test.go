@@ -67,6 +67,7 @@ func TestScrapeJobMarksOKAfterClosingMate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("get finalized job: %v", err)
 	}
+
 	if got.Status != web.StatusOK {
 		t.Fatalf("final status = %q, want %q", got.Status, web.StatusOK)
 	}
