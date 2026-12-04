@@ -101,6 +101,7 @@ func WithSearchJobDepth(depth int) SearchJobOptions {
 	return func(j *SearchJob) { j.maxDepth = max(1, depth) }
 }
 
+//nolint:wsl_v5 // Result parsing, deduplication and pagination are intentionally sequential.
 func (j *SearchJob) Process(ctx context.Context, resp *scrapemate.Response) (any, []scrapemate.IJob, error) {
 	continuing := false
 
