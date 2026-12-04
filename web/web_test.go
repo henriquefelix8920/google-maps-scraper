@@ -303,6 +303,7 @@ func TestScrapeAutoNamesJobsAndKeepsLocationUnsetByDefault(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
 	}
+
 	if len(repo.jobs) != 1 {
 		t.Fatalf("created %d jobs, want 1", len(repo.jobs))
 	}
@@ -311,6 +312,7 @@ func TestScrapeAutoNamesJobsAndKeepsLocationUnsetByDefault(t *testing.T) {
 	if job.Name == "" || !strings.Contains(job.Name, "dentists in Frutal") {
 		t.Fatalf("expected an auto-generated name based on the keywords, got %q", job.Name)
 	}
+
 	if job.Data.Lat != "" || job.Data.Lon != "" {
 		t.Fatalf("search coordinates should remain unset unless the user enters them, got %q,%q", job.Data.Lat, job.Data.Lon)
 	}
