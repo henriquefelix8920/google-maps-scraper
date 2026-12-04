@@ -1,0 +1,21 @@
+services:
+  scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: google-maps-scraper
+    command:
+      - "-web"
+      - "-addr"
+      - ":8080"
+      - "-data-folder"
+      - "/gmapsdata"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - gmapsdata:/gmapsdata
+    shm_size: "1gb"
+    restart: unless-stopped
+
+volumes:
+  gmapsdata:
