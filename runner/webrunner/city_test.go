@@ -1,3 +1,4 @@
+//nolint:testpackage // Tests exercise package-private validation and geocoding helpers.
 package webrunner
 
 import (
