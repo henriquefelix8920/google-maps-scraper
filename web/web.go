@@ -575,10 +575,13 @@ func (s *Server) apiScrape(w http.ResponseWriter, r *http.Request) {
 
 	newJob := Job{
 		ID:     uuid.NewV4().String(),
-		Name:   req.Name,
+		Name:   strings.TrimSpace(req.Name),
 		Date:   time.Now().UTC(),
 		Status: StatusPending,
 		Data:   req.JobData,
+	}
+	if newJob.Name == "" {
+		newJob.Name = defaultJobName(newJob.Data.Keywords, newJob.Date)
 	}
 
 	// convert to seconds
