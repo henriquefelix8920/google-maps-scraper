@@ -157,10 +157,12 @@ func validateCoordinatePair(value string) error {
 	if err != nil {
 		return fmt.Errorf("invalid latitude: %w", err)
 	}
+
 	lon, err := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64)
 	if err != nil {
 		return fmt.Errorf("invalid longitude: %w", err)
 	}
+
 	if !(lat >= -90 && lat <= 90) {
 		return errors.New("latitude must be between -90 and 90")
 	}
