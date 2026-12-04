@@ -316,12 +316,15 @@ func TestScrapeAutoNamesJobsAndKeepsLocationUnsetByDefault(t *testing.T) {
 	if job.Data.Lat != "" || job.Data.Lon != "" {
 		t.Fatalf("search coordinates should remain unset unless the user enters them, got %q,%q", job.Data.Lat, job.Data.Lon)
 	}
+
 	if job.Data.Coverage != "complete" {
 		t.Fatalf("default city coverage = %q, want complete", job.Data.Coverage)
 	}
+
 	if job.Data.Depth != 20 {
 		t.Fatalf("default depth = %d, want 20", job.Data.Depth)
 	}
+
 	if job.Data.MaxTime.String() != "30m0s" {
 		t.Fatalf("default max time = %s, want 30m0s", job.Data.MaxTime)
 	}
