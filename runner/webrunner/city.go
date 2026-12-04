@@ -26,9 +26,6 @@ type geocodingResult struct {
 	BoundingBox []string `json:"boundingbox"`
 }
 
-// resolveCityPoints geocodes a city and creates a bounded grid of search points.
-// Nominatim's bounding box is deliberately used as a conservative rectangular
-// approximation; it is not an administrative-boundary polygon.
 //nolint:wsl_v5 // Keep geocoding and bounded-grid construction in one ordered operation.
 func resolveCityPoints(ctx context.Context, city, coverage string) (center string, searchPoints []string, err error) {
 	city = strings.TrimSpace(city)
