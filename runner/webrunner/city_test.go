@@ -26,6 +26,7 @@ func TestCoveragePointTarget(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("coveragePointTarget(%q) error = %v, wantErr %v", tt.coverage, err, tt.wantErr)
 			}
+
 			if !tt.wantErr && got != tt.want {
 				t.Fatalf("coveragePointTarget(%q) = %d, want %d", tt.coverage, got, tt.want)
 			}
