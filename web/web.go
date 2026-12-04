@@ -222,6 +222,7 @@ func getIDFromRequest(r *http.Request) (uuid.UUID, bool) {
 }
 
 // defaultJobName creates a useful label when the optional name field is left blank.
+//nolint:wsl_v5 // Keep keyword normalization and collection in one readable pass.
 func defaultJobName(keywords []string, createdAt time.Time) string {
 	parts := make([]string, 0, 2)
 	for _, keyword := range keywords {
@@ -279,7 +280,7 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 		Zoom:     15,
 		FastMode: false,
 		Radius:   10000,
-		Coverage: "complete",
+		Coverage: cityCoverageComplete,
 		Lat:      "",
 		Lon:      "",
 		Depth:    20,
@@ -289,6 +290,7 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 	_ = tmpl.Execute(w, data)
 }
 
+//nolint:wsl_v5 // Form fields are parsed and validated in the order they are consumed.
 func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, methodNotAllowedMessage, http.StatusMethodNotAllowed)
@@ -374,7 +376,7 @@ func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 	newJob.Data.City = strings.TrimSpace(r.Form.Get("city"))
 	newJob.Data.Coverage = r.Form.Get("coverage")
 	if newJob.Data.Coverage == "" {
-		newJob.Data.Coverage = "complete"
+		newJob.Data.Coverage = cityCoverageComplete
 	}
 	for _, location := range strings.Split(r.Form.Get("locations"), "\n") {
 		location = strings.TrimSpace(location)
